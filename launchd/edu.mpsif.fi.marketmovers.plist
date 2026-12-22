@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <!-- FI Market Movers: once a day at 7:35 AM. Reads the news since the last run, judges it and
+       writes the day's digest. A run missed while the Mac sleeps starts on wake. -->
+  <key>Label</key>
+  <string>edu.mpsif.fi.marketmovers</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/zsh</string>
+    <string>/Users/arsh/Desktop/FI Market Movers/scripts/watch.sh</string>
+  </array>
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key>
+    <integer>7</integer>
+    <key>Minute</key>
+    <integer>35</integer>
+  </dict>
+</dict>
+</plist>

@@ -1,0 +1,54 @@
+name: Market Movers digest
+
+# Once a day at 7:35 AM New York time. Cron is UTC, so it fires at both offsets;
+# the gate runs the first one at or after 7 AM that finds no digest for today.
+on:
+  schedule:
+    - cron: "35 11,12 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: movers-state
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  TZ: America/New_York
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: Only once a day, at or after 7 AM New York time
+        id: gate
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "run=yes" >> "$GITHUB_OUTPUT"
+          elif [ "$(date +%H)" -ge 7 ] && [ ! -f "digests/$(date +%F).md" ]; then
+            echo "run=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "Nothing to do: too early, or today's digest is already written."
+          fi
+      - uses: actions/setup-python@v7
+        if: steps.gate.outputs.run == 'yes'
+        with:
+          python-version: "3.11"
+          cache: pip
+      # PROVING MODE: config/mail_secret.toml is not written here, so an alert that clears the bar
+      # is drafted to alerts/outbox and never sent. At cutover, write that file from a repo secret.
+      - name: Read the feeds, judge the stories, write the digest
+        if: steps.gate.outputs.run == 'yes'
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          pip install -q -r requirements.txt
+          python -m movers --watch --max 300
+      - name: Save state
+        if: always() && steps.gate.outputs.run == 'yes'
+        run: ci/push_state.sh "Market Movers $(date '+%F %H:%M %Z')"
