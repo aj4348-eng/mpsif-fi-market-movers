@@ -6,3 +6,4 @@ logs/
 config/mail_secret.toml
 alerts/outbox/
 data/.lock
+CLAUDE.local.md
