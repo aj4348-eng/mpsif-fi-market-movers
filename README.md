@@ -164,4 +164,4 @@ This folder is a private GitHub repo, so the daily digest can run without the Ma
 
 **Proving mode (set up Dec 21, 2026).** The cloud run has no `config/mail_secret.toml`, so an alert is drafted and never sent. The Mac's launchd job still does the real work, and each side keeps its own state, so do not `git pull` here until cutover.
 
-**Cutover.** Commit the Mac's state on top of `origin/main` and push it, unload `edu.mpsif.fi.marketmovers`, then add the mailer's `url` and `token` as a repo secret and have the workflow write `config/mail_secret.toml` from it. After that, pull before reading `data/events.jsonl` locally: the Duration Tracker's weekly pack reads it.
+**Cutover.** Make the Mac's copy the new state on GitHub (`git fetch origin`, `git reset --soft origin/main`, `git add -A`, commit, `git push origin main`; do not pull or rebase, which conflicts on the state files), unload `edu.mpsif.fi.marketmovers`, then add the mailer's `url` and `token` as a repo secret and have the workflow write `config/mail_secret.toml` from it. After that, pull before reading `data/events.jsonl` locally: the Duration Tracker's weekly pack reads it.
